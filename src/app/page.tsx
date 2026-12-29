@@ -490,7 +490,41 @@ const nightstandBooks = [
   },
 ];
 
-function CreatorPage({ onBack }: { onBack: () => void }) {
+function PageNavigation({
+  current,
+  onNavigate,
+}: {
+  current: "home" | WorldId;
+  onNavigate: (world: WorldId | null) => void;
+}) {
+  const pages: { id: "home" | WorldId; label: string }[] = [
+    { id: "home", label: "Home" },
+    { id: "creator", label: "The Creator" },
+    { id: "explorer", label: "The Explorer" },
+    { id: "reader", label: "The Reader" },
+    { id: "everyday", label: "Everyday Me" },
+  ];
+  const currentIndex = pages.findIndex((page) => page.id === current);
+  const previous = pages[(currentIndex - 1 + pages.length) % pages.length];
+  const next = pages[(currentIndex + 1) % pages.length];
+  const navigate = (id: "home" | WorldId) => onNavigate(id === "home" ? null : id);
+
+  return (
+    <nav className="page-navigation" aria-label="Navigate between pages">
+      <button type="button" onClick={() => navigate(previous.id)}>
+        <ArrowLeft size={17} />
+        <span><small>PREVIOUS PAGE</small>{previous.label}</span>
+      </button>
+      <span className="page-navigation-current">{pages[currentIndex].label}</span>
+      <button type="button" className="page-navigation-next" onClick={() => navigate(next.id)}>
+        <span><small>NEXT PAGE</small>{next.label}</span>
+        <ArrowRight size={17} />
+      </button>
+    </nav>
+  );
+}
+
+function CreatorPage({ onBack, onNavigate }: { onBack: () => void; onNavigate: (world: WorldId | null) => void }) {
   return (
     <motion.main
       className="creator-page"
@@ -524,7 +558,7 @@ function CreatorPage({ onBack }: { onBack: () => void }) {
           </a>
         </div>
         <div className="creator-photo-wrap">
-          <img src="/images/coding-desk.jpg" alt="A creative workspace" />
+          <img src="/images/creator.jpg" alt="A creative workspace" />
           <span className="photo-note">Building things, one idea at a time ✳</span>
         </div>
       </section>
@@ -695,11 +729,12 @@ function CreatorPage({ onBack }: { onBack: () => void }) {
           Get in touch <ArrowUpRight size={17} />
         </a>
       </section>
+      <PageNavigation current="creator" onNavigate={onNavigate} />
     </motion.main>
   );
 }
 
-function ExplorerPage({ onBack }: { onBack: () => void }) {
+function ExplorerPage({ onBack, onNavigate }: { onBack: () => void; onNavigate: (world: WorldId | null) => void }) {
   const [selectedRegion, setSelectedRegion] = useState("mountains");
   const [globeWidth, setGlobeWidth] = useState(700);
   const globeRef = useRef<any>(null);
@@ -935,11 +970,12 @@ function ExplorerPage({ onBack }: { onBack: () => void }) {
         <p>And to all the unexpected turns along the way.</p>
         <span>Next stop, somewhere new... ↗</span>
       </section>
+      <PageNavigation current="explorer" onNavigate={onNavigate} />
     </motion.main>
   );
 }
 
-function ReaderPage({ onBack }: { onBack: () => void }) {
+function ReaderPage({ onBack, onNavigate }: { onBack: () => void; onNavigate: (world: WorldId | null) => void }) {
   const [activeShelf, setActiveShelf] = useState<LibraryShelf | null>(null);
   const [activeStory, setActiveStory] = useState<LibraryStory | null>(null);
   const [suggestions, setSuggestions] = useState<BookSuggestion[]>([]);
@@ -1385,6 +1421,7 @@ function ReaderPage({ onBack }: { onBack: () => void }) {
           </motion.div>
         )}
       </AnimatePresence>
+      <PageNavigation current="reader" onNavigate={onNavigate} />
     </motion.main>
   );
 }
@@ -1393,9 +1430,11 @@ function ReaderPage({ onBack }: { onBack: () => void }) {
 function OtherWorldPage({
   world,
   onBack,
+  onNavigate,
 }: {
   world: WorldId;
   onBack: () => void;
+  onNavigate: (world: WorldId | null) => void;
 }) {
   const content = {
     explorer: {
@@ -1404,7 +1443,7 @@ function OtherWorldPage({
       description:
         "A little space for mountains, road trips, new places and the stories that come home with me.",
       note: "More adventures coming soon.",
-      image: "/images/mountains.jpg",
+      image: "/images/explorer.jpg",
     },
     reader: {
       eyebrow: "03 / THE READER",
@@ -1412,7 +1451,7 @@ function OtherWorldPage({
       description:
         "Books, fictional worlds, interesting ideas and the occasional thought that refuses to leave my head.",
       note: "My reading corner is still taking shape.",
-      image: "/images/bookshelf.jpg",
+      image: "/images/reader.jpg",
     },
     everyday: {
       eyebrow: "04 / EVERYDAY ME",
@@ -1541,7 +1580,7 @@ function OtherWorldPage({
     </p>
   </section>
 )}
-
+      <PageNavigation current={world} onNavigate={onNavigate} />
     </motion.main>
   );
 }
@@ -1560,6 +1599,11 @@ export default function Home() {
     setSelectedWorld(null);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const openWorldOrHome = (world: WorldId | null) => {
+    if (world) openWorld(world);
+    else goHome();
   };
 
   return (
@@ -1608,16 +1652,17 @@ export default function Home() {
 
       <AnimatePresence mode="wait">
         {selectedWorld === "creator" ? (
-          <CreatorPage key="creator" onBack={goHome} />
+          <CreatorPage key="creator" onBack={goHome} onNavigate={openWorldOrHome} />
         ) : selectedWorld === "explorer" ? (
-          <ExplorerPage key="explorer" onBack={goHome} />
+          <ExplorerPage key="explorer" onBack={goHome} onNavigate={openWorldOrHome} />
         ) : selectedWorld === "reader" ? (
-          <ReaderPage key="reader" onBack={goHome} />
+          <ReaderPage key="reader" onBack={goHome} onNavigate={openWorldOrHome} />
         ) : selectedWorld ? (
           <OtherWorldPage
             key={selectedWorld}
             world={selectedWorld}
             onBack={goHome}
+            onNavigate={openWorldOrHome}
           />
         ) : (
           <motion.div
@@ -1658,15 +1703,15 @@ export default function Home() {
               <div className="hero-collage" aria-label="A collage of my interests">
                 <div className="collage-tape" />
                 <figure className="polaroid polaroid-one">
-                  <img src="/images/coding-desk.jpg" alt="A coding workspace" />
+                  <img src="/images/creator.jpg" alt="A coding workspace" />
                   <figcaption>the work corner</figcaption>
                 </figure>
                 <figure className="polaroid polaroid-two">
-                  <img src="/images/mountains.jpg" alt="A mountain landscape" />
+                  <img src="/images/explorer.jpg" alt="A mountain landscape" />
                   <figcaption>somewhere out there</figcaption>
                 </figure>
                 <figure className="polaroid polaroid-three">
-                  <img src="/images/bookshelf.jpg" alt="Books on a shelf" />
+                  <img src="/images/reader.jpg" alt="Books on a shelf" />
                   <figcaption>one more chapter</figcaption>
                 </figure>
                 <span className="collage-doodle doodle-sparkle">✳</span>
@@ -1740,6 +1785,7 @@ export default function Home() {
                 <span>© {new Date().getFullYear()} Hemangi</span>
               </div>
             </footer>
+            <PageNavigation current="home" onNavigate={openWorldOrHome} />
           </motion.div>
         )}
       </AnimatePresence>
