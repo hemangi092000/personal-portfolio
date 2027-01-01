@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowDown,
   ArrowLeft,
@@ -489,6 +489,89 @@ const nightstandBooks = [
     note: "A grumpy neighbour with a story worth knowing.",
   },
 ];
+
+function WorldPostcards({ onOpen }: { onOpen: (world: WorldId) => void }) {
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const reduceMotion = useReducedMotion();
+  const portal = portals[index];
+  const Icon = portal.icon;
+
+  const move = (step: number) => {
+    setDirection(step);
+    setIndex((current) => (current + step + portals.length) % portals.length);
+  };
+
+  const jump = (target: number) => {
+    if (target === index) return;
+    setDirection(target > index ? 1 : -1);
+    setIndex(target);
+  };
+
+  return (
+    <div
+      className="world-carousel"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Explore the four worlds"
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          move(event.key === "ArrowRight" ? 1 : -1);
+        }
+      }}
+    >
+      <div className="postcard-stage" aria-live="polite" aria-atomic="true">
+        <AnimatePresence initial={false} custom={direction} mode="wait">
+          <motion.article
+            className={`world-postcard postcard-${portal.id}`}
+            key={portal.id}
+            custom={direction}
+            variants={{
+              enter: (dir: number) => ({ opacity: 0, x: reduceMotion ? 0 : dir * 45, rotate: reduceMotion ? 0 : dir * 1.5 }),
+              visible: { opacity: 1, x: 0, rotate: 0 },
+              exit: (dir: number) => ({ opacity: 0, x: reduceMotion ? 0 : dir * -45, rotate: reduceMotion ? 0 : dir * -1.5 }),
+            }}
+            initial="enter"
+            animate="visible"
+            exit="exit"
+            transition={{ duration: reduceMotion ? 0.01 : 0.26, ease: "easeOut" }}
+            drag={reduceMotion ? false : "x"}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.12}
+            onDragEnd={(_, info) => {
+              if (info.offset.x > 55) move(-1);
+              else if (info.offset.x < -55) move(1);
+            }}
+          >
+            <div className="postcard-photo">
+              <img src={portal.image} alt="" draggable={false} />
+              <span className="postcard-photo-number">WORLD {portal.number} / 04</span>
+            </div>
+            <div className="postcard-message">
+              <span className="postcard-stamp" aria-hidden="true"><Icon size={25} /></span>
+              <p className="eyebrow">A POSTCARD FROM MY WORLD</p>
+              <h3>{portal.title}</h3>
+              <p className="postcard-description">{portal.description}</p>
+              <button type="button" className="postcard-open" onClick={() => onOpen(portal.id)}>
+                {portal.link} <ArrowUpRight size={17} />
+              </button>
+            </div>
+          </motion.article>
+        </AnimatePresence>
+      </div>
+      <div className="postcard-controls">
+        <button type="button" className="postcard-arrow" onClick={() => move(-1)} aria-label="Previous postcard"><ArrowLeft size={19} /></button>
+        <div className="postcard-dots" aria-label="Choose a postcard">
+          {portals.map((item, i) => (
+            <button key={item.id} type="button" className={i === index ? "active" : ""} onClick={() => jump(i)} aria-label={`Show ${item.title}`} aria-current={i === index ? "true" : undefined} />
+          ))}
+        </div>
+        <button type="button" className="postcard-arrow" onClick={() => move(1)} aria-label="Next postcard"><ArrowRight size={19} /></button>
+      </div>
+    </div>
+  );
+}
 
 function PageNavigation({
   current,
@@ -1729,37 +1812,7 @@ export default function Home() {
                 <p>Different interests, same curious mind.</p>
               </div>
 
-              <div className="portal-grid">
-                {portals.map((portal, index) => {
-                  const Icon = portal.icon;
-                  return (
-                    <motion.button
-                      type="button"
-                      className={`portal-card portal-${portal.id}`}
-                      key={portal.id}
-                      onClick={() => openWorld(portal.id)}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: index * 0.08, duration: 0.45 }}
-                      whileHover={{ y: -6 }}
-                    >
-                      <div className="portal-image">
-                        <img src={portal.image} alt="" />
-                        <span className="portal-icon"><Icon size={20} /></span>
-                        <span className="portal-number">{portal.number}</span>
-                      </div>
-                      <div className="portal-copy">
-                        <h3>{portal.title}</h3>
-                        <p>{portal.description}</p>
-                        <span className="portal-link">
-                          {portal.link} <ArrowUpRight size={16} />
-                        </span>
-                      </div>
-                    </motion.button>
-                  );
-                })}
-              </div>
+              <WorldPostcards onOpen={openWorld} />
             </section>
 
             <section className="currently-section">
