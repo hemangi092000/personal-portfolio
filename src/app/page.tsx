@@ -1079,6 +1079,7 @@ function ExplorerPage({ onBack, onNavigate }: { onBack: () => void; onNavigate: 
 }
 
 function ReaderPage({ onBack, onNavigate }: { onBack: () => void; onNavigate: (world: WorldId | null) => void }) {
+  const reduceMotion = useReducedMotion();
   const [activeShelf, setActiveShelf] = useState<LibraryShelf | null>(null);
   const [activeStory, setActiveStory] = useState<LibraryStory | null>(null);
   const [suggestions, setSuggestions] = useState<BookSuggestion[]>([]);
@@ -1215,17 +1216,17 @@ function ReaderPage({ onBack, onNavigate }: { onBack: () => void; onNavigate: (w
                 key={shelf.id}
                 className={`library-shelf-card shelf-${shelf.colour}`}
                 onClick={() => openShelf(shelf)}
-                whileHover={{ y: -5, rotate: index % 2 === 0 ? -1 : 1 }}
-                whileTap={{ scale: 0.98 }}
+                whileHover={reduceMotion ? undefined : { y: -5, rotate: index % 2 === 0 ? -1 : 1 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.98 }}
               >
                 <span className="shelf-card-number">{shelf.number}</span>
-                <div className="shelf-book-stack">
+                <span className="shelf-book-stack" aria-hidden="true">
                   <span className="shelf-book book-one" />
                   <span className="shelf-book book-two" />
                   <span className="shelf-book book-three" />
                   <span className="shelf-book book-four" />
                   <span className="shelf-book book-five" />
-                </div>
+                </span>
                 <span className="shelf-card-title">{shelf.title}</span>
                 <span className="shelf-card-subtitle">{shelf.subtitle}</span>
                 <span className="shelf-card-open">

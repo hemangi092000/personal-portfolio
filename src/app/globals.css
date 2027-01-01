@@ -2351,6 +2351,11 @@ a:focus-visible {
   padding: 0 5px 25px;
 }
 
+/* The trim is decorative and should not occupy a grid cell. */
+.library-bookshelf .shelf-top-trim {
+  display: none;
+}
+
 .library-shelf-card {
   position: relative;
   z-index: 2;
@@ -3213,6 +3218,112 @@ a:focus-visible {
   .library-book-modal {
     padding-right: 18px;
     padding-left: 18px;
+  }
+}
+
+/* Keep the illustrated shelves in normal grid flow on smaller screens. */
+@media (max-width: 900px) {
+  .library-bookshelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 0;
+  }
+
+  .library-bookshelf > .library-shelf-card:nth-of-type(n) {
+    grid-column: auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 205px;
+    justify-self: stretch;
+    padding: 14px 10px;
+  }
+
+  .library-bookshelf > .library-shelf-card:nth-of-type(5) {
+    grid-column: 1 / -1;
+    width: calc((100% - 14px) / 2);
+    justify-self: center;
+  }
+
+  .library-bookshelf .bookshelf-wood {
+    display: none;
+  }
+
+  .library-bookshelf .shelf-card-title {
+    font-size: 18px;
+  }
+
+  .library-bookshelf .shelf-card-subtitle,
+  .library-bookshelf .shelf-card-open {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .library-bookshelf {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .library-bookshelf > .library-shelf-card:nth-of-type(n),
+  .library-bookshelf > .library-shelf-card:nth-of-type(5) {
+    display: grid;
+    grid-template-columns: 70px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    align-items: center;
+    column-gap: 14px;
+    row-gap: 3px;
+    grid-column: 1;
+    width: 100%;
+    min-height: 110px;
+    padding: 14px 12px;
+    text-align: left;
+  }
+
+  .library-bookshelf .shelf-card-number {
+    position: absolute;
+    top: 5px;
+    left: 8px;
+    font-size: 10px;
+  }
+
+  .library-bookshelf .shelf-book-stack {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    width: 70px;
+    height: 58px;
+    gap: 2px;
+    margin: 8px 0 0;
+  }
+
+  .library-bookshelf .shelf-book { flex: 1; min-width: 0; }
+  .library-bookshelf .book-one { height: 35px; }
+  .library-bookshelf .book-two { height: 44px; }
+  .library-bookshelf .book-three { height: 39px; }
+  .library-bookshelf .book-four { height: 47px; }
+  .library-bookshelf .book-five { height: 32px; }
+
+  .library-bookshelf .shelf-card-title,
+  .library-bookshelf .shelf-card-subtitle,
+  .library-bookshelf .shelf-card-open {
+    grid-column: 2;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .library-bookshelf .shelf-card-open {
+    padding-top: 4px;
+  }
+
+  .library-overlay {
+    padding: 12px;
+  }
+
+  .library-shelf-modal,
+  .library-book-modal {
+    max-height: calc(100dvh - 24px);
+    margin: auto 0;
+    padding: 38px 18px 22px;
   }
 }
 
