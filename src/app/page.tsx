@@ -12,6 +12,7 @@ import {
   BookOpen,
   BookMarked,
   Compass,
+  Code2,
   Feather,
   Heart,
   MapPin,
@@ -89,7 +90,7 @@ const portals: {
     description: "Software, problem-solving and things I love building.",
     link: "Explore my work",
     image: "/images/creator.jpg",
-    icon: Compass,
+    icon: Code2,
   },
   {
     id: "explorer",
@@ -521,44 +522,61 @@ function WorldPostcards({ onOpen }: { onOpen: (world: WorldId) => void }) {
         }
       }}
     >
-      <div className="postcard-stage" aria-live="polite" aria-atomic="true">
-        <AnimatePresence initial={false} custom={direction} mode="wait">
-          <motion.article
-            className={`world-postcard postcard-${portal.id}`}
-            key={portal.id}
-            custom={direction}
-            variants={{
-              enter: (dir: number) => ({ opacity: 0, x: reduceMotion ? 0 : dir * 45, rotate: reduceMotion ? 0 : dir * 1.5 }),
-              visible: { opacity: 1, x: 0, rotate: 0 },
-              exit: (dir: number) => ({ opacity: 0, x: reduceMotion ? 0 : dir * -45, rotate: reduceMotion ? 0 : dir * -1.5 }),
-            }}
-            initial="enter"
-            animate="visible"
-            exit="exit"
-            transition={{ duration: reduceMotion ? 0.01 : 0.26, ease: "easeOut" }}
-            drag={reduceMotion ? false : "x"}
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.12}
-            onDragEnd={(_, info) => {
-              if (info.offset.x > 55) move(-1);
-              else if (info.offset.x < -55) move(1);
-            }}
-          >
-            <div className="postcard-photo">
-              <img src={portal.image} alt="" draggable={false} />
-              <span className="postcard-photo-number">WORLD {portal.number} / 04</span>
-            </div>
-            <div className="postcard-message">
-              <span className="postcard-stamp" aria-hidden="true"><Icon size={25} /></span>
-              <p className="eyebrow">A POSTCARD FROM MY WORLD</p>
-              <h3>{portal.title}</h3>
-              <p className="postcard-description">{portal.description}</p>
-              <button type="button" className="postcard-open" onClick={() => onOpen(portal.id)}>
-                {portal.link} <ArrowUpRight size={17} />
-              </button>
-            </div>
-          </motion.article>
-        </AnimatePresence>
+      <div className="journal-feature-layout">
+        <div className="postcard-stage" aria-live="polite" aria-atomic="true">
+          <AnimatePresence initial={false} custom={direction} mode="wait">
+            <motion.article
+              className={`world-postcard postcard-${portal.id}`}
+              key={portal.id}
+              custom={direction}
+              variants={{
+                enter: (dir: number) => ({ opacity: 0, x: reduceMotion ? 0 : dir * 28 }),
+                visible: { opacity: 1, x: 0 },
+                exit: (dir: number) => ({ opacity: 0, x: reduceMotion ? 0 : dir * -28 }),
+              }}
+              initial="enter"
+              animate="visible"
+              exit="exit"
+              transition={{ duration: reduceMotion ? 0.01 : 0.22, ease: "easeOut" }}
+              drag={reduceMotion ? false : "x"}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.1}
+              onDragEnd={(_, info) => {
+                if (info.offset.x > 55) move(-1);
+                else if (info.offset.x < -55) move(1);
+              }}
+            >
+              <div className="journal-photo">
+                <img src={portal.image} alt="" draggable={false} />
+                <span className="journal-photo-number">JOURNAL · {portal.number} / 04</span>
+              </div>
+              <div className="postcard-message">
+                <span className="journal-stamp" aria-hidden="true"><Icon size={24} /></span>
+                <p className="eyebrow">A POSTCARD FROM MY WORLD</p>
+                <h3>{portal.title}</h3>
+                <p className="postcard-description">{portal.description}</p>
+                <button type="button" className="postcard-open" onClick={() => onOpen(portal.id)}>
+                  {portal.link} <ArrowUpRight size={17} />
+                </button>
+              </div>
+            </motion.article>
+          </AnimatePresence>
+        </div>
+        <div className="journal-feature-index" aria-label="Choose a world">
+          <p className="eyebrow">IN THIS JOURNAL</p>
+          {portals.map((item, i) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`journal-index-item ${i === index ? "is-active" : ""}`}
+              onClick={() => jump(i)}
+              aria-current={i === index ? "true" : undefined}
+            >
+              <img src={item.image} alt="" />
+              <span><small>{item.number} / 04</small>{item.title}</span>
+            </button>
+          ))}
+        </div>
       </div>
       <div className="postcard-controls">
         <button type="button" className="postcard-arrow" onClick={() => move(-1)} aria-label="Previous postcard"><ArrowLeft size={19} /></button>
@@ -1671,6 +1689,11 @@ function OtherWorldPage({
 export default function Home() {
   const [selectedWorld, setSelectedWorld] = useState<WorldId | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [currentYear, setCurrentYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
+  }, []);
 
   const openWorld = (world: WorldId) => {
     setSelectedWorld(world);
@@ -1690,7 +1713,7 @@ export default function Home() {
   };
 
   return (
-    <main className="site-shell">
+    <div className="site-shell">
       <header className="site-header">
         <button className="brand" onClick={goHome} aria-label="Go to homepage">
           <span className="brand-mark">h.</span>
@@ -1748,7 +1771,7 @@ export default function Home() {
             onNavigate={openWorldOrHome}
           />
         ) : (
-          <motion.div
+          <motion.main
             key="home"
             className="homepage"
             initial={{ opacity: 0 }}
@@ -1784,6 +1807,10 @@ export default function Home() {
               </div>
 
               <div className="hero-collage" aria-label="A collage of my interests">
+                <svg className="collage-trail" viewBox="0 0 480 430" fill="none" aria-hidden="true">
+                  <path d="M20 155 C-4 220 24 281 83 304 S146 376 105 404" />
+                  <path d="M294 21 C340 1 400 13 431 56" />
+                </svg>
                 <div className="collage-tape" />
                 <figure className="polaroid polaroid-one">
                   <img src="/images/creator.jpg" alt="A coding workspace" />
@@ -1828,20 +1855,25 @@ export default function Home() {
               </div>
             </section>
 
-            <footer className="site-footer">
-              <div>
-                <span className="footer-brand">h.</span>
-                <p>Made with curiosity, coffee and a little bit of code.</p>
-              </div>
-              <div className="footer-links">
-                <a href="mailto:desalehemangi@gmail.com">Email</a>
-                <span>© {new Date().getFullYear()} Hemangi</span>
-              </div>
-            </footer>
-            <PageNavigation current="home" onNavigate={openWorldOrHome} />
-          </motion.div>
+          </motion.main>
         )}
       </AnimatePresence>
-    </main>
+      <footer className="site-footer journal-footer">
+        <div className="footer-signature">
+          <span className="footer-brand">h.</span>
+          <div>
+            <p className="footer-title">Hemangi's world</p>
+            <p>Made with curiosity, coffee and a little bit of code.</p>
+          </div>
+        </div>
+        <div className="footer-links">
+          <a href="mailto:desalehemangi@gmail.com">Email <ArrowUpRight size={14} /></a>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+            Back to top <ArrowUpRight size={14} />
+          </button>
+          <span>© {currentYear ? `${currentYear} ` : ""}Hemangi</span>
+        </div>
+      </footer>
+    </div>
   );
 }

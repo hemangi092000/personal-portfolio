@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next";
 import "./globals.css";
+import "./journal.css";
 
 export const metadata: Metadata = {
   title: "Hemangi's World | A Little Corner of the Internet",
