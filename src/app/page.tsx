@@ -74,6 +74,8 @@ const Globe = dynamic(() => import("react-globe.gl"), {
   ),
 });
 
+const assetPath = (path: string) => (process.env.NEXT_PUBLIC_BASE_PATH || "") + path;
+
 const portals: {
   id: WorldId;
   number: string;
@@ -89,7 +91,7 @@ const portals: {
     title: "The Creator",
     description: "Software, problem-solving and things I love building.",
     link: "Explore my work",
-    image: "/images/creator.jpg",
+    image: assetPath("/images/creator.jpg"),
     icon: Code2,
   },
   {
@@ -98,7 +100,7 @@ const portals: {
     title: "The Explorer",
     description: "Mountains, road trips and collecting little adventures.",
     link: "A little wander",
-    image: "/images/explorer.jpg",
+    image: assetPath("/images/explorer.jpg"),
     icon: Compass,
   },
   {
@@ -107,7 +109,7 @@ const portals: {
     title: "The Reader",
     description: "Stories, books and ideas that stay with me.",
     link: "Enter the library",
-    image: "/images/reader.jpg",
+    image: assetPath("/images/reader.jpg"),
     icon: BookOpen,
   },
   {
@@ -116,7 +118,7 @@ const portals: {
     title: "Everyday Me",
     description: "Fitness, good food, music and everything in between.",
     link: "The little joys",
-    image: "/images/everyday.jpg",
+    image: assetPath("/images/everyday.jpg"),
     icon: Heart,
   },
 ];
@@ -659,7 +661,7 @@ function CreatorPage({ onBack, onNavigate }: { onBack: () => void; onNavigate: (
           </a>
         </div>
         <div className="creator-photo-wrap">
-          <img src="/images/creator.jpg" alt="A creative workspace" />
+          <img src={assetPath("/images/creator.jpg")} alt="A creative workspace" />
           <span className="photo-note">Building things, one idea at a time ✳</span>
         </div>
       </section>
@@ -1544,7 +1546,7 @@ function OtherWorldPage({
       description:
         "A little space for mountains, road trips, new places and the stories that come home with me.",
       note: "More adventures coming soon.",
-      image: "/images/explorer.jpg",
+      image: assetPath("/images/explorer.jpg"),
     },
     reader: {
       eyebrow: "03 / THE READER",
@@ -1552,7 +1554,7 @@ function OtherWorldPage({
       description:
         "Books, fictional worlds, interesting ideas and the occasional thought that refuses to leave my head.",
       note: "My reading corner is still taking shape.",
-      image: "/images/reader.jpg",
+      image: assetPath("/images/reader.jpg"),
     },
     everyday: {
       eyebrow: "04 / EVERYDAY ME",
@@ -1560,7 +1562,7 @@ function OtherWorldPage({
       description:
         "The little joys: movement, music, good food, new experiences and everything that makes an ordinary day feel special.",
       note: "A little snapshot of life lately.",
-      image: "/images/everyday.jpg",
+      image: assetPath("/images/everyday.jpg"),
     },
     creator: {
       eyebrow: "",
@@ -1813,15 +1815,15 @@ export default function Home() {
                 </svg>
                 <div className="collage-tape" />
                 <figure className="polaroid polaroid-one">
-                  <img src="/images/creator.jpg" alt="A coding workspace" />
+                  <img src={assetPath("/images/creator.jpg")} alt="A coding workspace" />
                   <figcaption>the work corner</figcaption>
                 </figure>
                 <figure className="polaroid polaroid-two">
-                  <img src="/images/explorer.jpg" alt="A mountain landscape" />
+                  <img src={assetPath("/images/explorer.jpg")} alt="A mountain landscape" />
                   <figcaption>somewhere out there</figcaption>
                 </figure>
                 <figure className="polaroid polaroid-three">
-                  <img src="/images/reader.jpg" alt="Books on a shelf" />
+                  <img src={assetPath("/images/reader.jpg")} alt="Books on a shelf" />
                   <figcaption>one more chapter</figcaption>
                 </figure>
                 <span className="collage-doodle doodle-sparkle">✳</span>
